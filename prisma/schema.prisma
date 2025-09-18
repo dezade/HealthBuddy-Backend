@@ -1,0 +1,454 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                 String   @id @default(uuid())
+  email              String   @unique
+  passwordHash       String   @map("password_hash")
+  firstName          String?  @map("first_name")
+  lastName           String?  @map("last_name")
+  dateOfBirth        DateTime? @map("date_of_birth") @db.Date
+  gender             Gender?
+  height             Decimal? @db.Decimal(5, 2)
+  activityLevel      ActivityLevel? @map("activity_level")
+  medicalConditions  String[] @map("medical_conditions")
+  allergies          String[]
+  role               UserRole @default(USER)
+  isEmailVerified    Boolean  @default(false) @map("is_email_verified")
+  profilePictureUrl  String?  @map("profile_picture_url")
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  profile                    UserProfile?
+  healthMetrics              HealthMetric[]
+  dailyNutrition             DailyNutrition[]
+  exerciseActivities         ExerciseActivity[]
+  mealPlans                  MealPlan[]
+  workoutPlans               WorkoutPlan[]
+  symptomChecks              SymptomCheck[]
+  mentalHealthSessions       MentalHealthSession[]
+  healthReports              HealthReport[]
+  refreshTokens              RefreshToken[]
+  passwordResetTokens        PasswordResetToken[]
+  emailVerificationTokens    EmailVerificationToken[]
+  healthcareProfessionalProfile HealthcareProfessionalProfile?
+  sharedReports              SharedReport[] @relation("UserSharedReports")
+  receivedReports            SharedReport[] @relation("HealthcareProfessionalSharedReports")
+  notifications              Notification[]
+
+  @@map("users")
+}
+
+model UserProfile {
+  id                      String   @id @default(uuid())
+  userId                  String   @unique @map("user_id")
+  currentWeight           Decimal? @map("current_weight") @db.Decimal(5, 2)
+  goalWeight              Decimal? @map("goal_weight") @db.Decimal(5, 2)
+  fitnessGoals            String[] @map("fitness_goals")
+  dietaryPreferences      String[] @map("dietary_preferences")
+  emergencyContactName    String?  @map("emergency_contact_name")
+  emergencyContactPhone   String?  @map("emergency_contact_phone")
+  preferredLanguage       String   @default("en") @map("preferred_language")
+  timezone                String   @default("UTC")
+  createdAt               DateTime @default(now()) @map("created_at")
+  updatedAt               DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_profiles")
+}
+
+model HealthMetric {
+  id                      String   @id @default(uuid())
+  userId                  String   @map("user_id")
+  date                    DateTime @db.Date
+  weight                  Decimal? @db.Decimal(5, 2)
+  bodyFatPercentage       Decimal? @map("body_fat_percentage") @db.Decimal(4, 1)
+  muscleMass              Decimal? @map("muscle_mass") @db.Decimal(5, 2)
+  bloodPressureSystolic   Int?     @map("blood_pressure_systolic")
+  bloodPressureDiastolic  Int?     @map("blood_pressure_diastolic")
+  heartRate               Int?     @map("heart_rate")
+  sleepHours              Decimal? @map("sleep_hours") @db.Decimal(3, 1)
+  waterIntake             Decimal? @map("water_intake") @db.Decimal(3, 1)
+  stressLevel             Int?     @map("stress_level")
+  moodRating              Int?     @map("mood_rating")
+  energyLevel             Int?     @map("energy_level")
+  notes                   String?
+  createdAt               DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, date])
+  @@map("health_metrics")
+}
+
+model DailyNutrition {
+  id            String   @id @default(uuid())
+  userId        String   @map("user_id")
+  date          DateTime @db.Date
+  mealType      MealType @map("meal_type")
+  foodName      String   @map("food_name")
+  quantity      Decimal  @db.Decimal(8, 2)
+  unit          String
+  calories      Decimal? @db.Decimal(8, 2)
+  protein       Decimal? @db.Decimal(8, 2)
+  carbohydrates Decimal? @db.Decimal(8, 2)
+  fat           Decimal? @db.Decimal(8, 2)
+  fiber         Decimal? @db.Decimal(8, 2)
+  sugar         Decimal? @db.Decimal(8, 2)
+  sodium        Decimal? @db.Decimal(8, 2)
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, date])
+  @@map("daily_nutrition")
+}
+
+model ExerciseActivity {
+  id             String       @id @default(uuid())
+  userId         String       @map("user_id")
+  date           DateTime     @db.Date
+  exerciseName   String       @map("exercise_name")
+  exerciseType   ExerciseType @map("exercise_type")
+  durationMinutes Int?        @map("duration_minutes")
+  caloriesBurned Decimal?     @map("calories_burned") @db.Decimal(8, 2)
+  intensity      Intensity?
+  sets           Int?
+  reps           Int?
+  weightUsed     Decimal?     @map("weight_used") @db.Decimal(6, 2)
+  distance       Decimal?     @db.Decimal(8, 2)
+  notes          String?
+  createdAt      DateTime     @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, date])
+  @@map("exercise_activities")
+}
+
+model MealPlan {
+  id            String   @id @default(uuid())
+  userId        String   @map("user_id")
+  name          String
+  description   String?
+  startDate     DateTime @map("start_date") @db.Date
+  endDate       DateTime @map("end_date") @db.Date
+  targetCalories Decimal? @map("target_calories") @db.Decimal(8, 2)
+  targetProtein Decimal? @map("target_protein") @db.Decimal(8, 2)
+  targetCarbs   Decimal? @map("target_carbs") @db.Decimal(8, 2)
+  targetFat     Decimal? @map("target_fat") @db.Decimal(8, 2)
+  isActive      Boolean  @default(true) @map("is_active")
+  createdByAi   Boolean  @default(true) @map("created_by_ai")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  user  User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items MealPlanItem[]
+
+  @@map("meal_plans")
+}
+
+model MealPlanItem {
+  id           String   @id @default(uuid())
+  mealPlanId   String   @map("meal_plan_id")
+  dayOfWeek    Int      @map("day_of_week")
+  mealType     MealType @map("meal_type")
+  foodName     String   @map("food_name")
+  quantity     Decimal  @db.Decimal(8, 2)
+  unit         String
+  instructions String?
+  orderIndex   Int      @default(0) @map("order_index")
+
+  mealPlan MealPlan @relation(fields: [mealPlanId], references: [id], onDelete: Cascade)
+
+  @@map("meal_plan_items")
+}
+
+model WorkoutPlan {
+  id              String          @id @default(uuid())
+  userId          String          @map("user_id")
+  name            String
+  description     String?
+  difficultyLevel DifficultyLevel @map("difficulty_level")
+  durationWeeks   Int             @map("duration_weeks")
+  sessionsPerWeek Int             @map("sessions_per_week")
+  isActive        Boolean         @default(true) @map("is_active")
+  createdByAi     Boolean         @default(true) @map("created_by_ai")
+  createdAt       DateTime        @default(now()) @map("created_at")
+  updatedAt       DateTime        @updatedAt @map("updated_at")
+
+  user      User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exercises WorkoutPlanExercise[]
+
+  @@map("workout_plans")
+}
+
+model WorkoutPlanExercise {
+  id              String       @id @default(uuid())
+  workoutPlanId   String       @map("workout_plan_id")
+  dayOfWeek       Int          @map("day_of_week")
+  exerciseName    String       @map("exercise_name")
+  exerciseType    ExerciseType @map("exercise_type")
+  sets            Int?
+  reps            String?
+  weightPercentage Decimal?    @map("weight_percentage") @db.Decimal(5, 2)
+  durationMinutes Int?         @map("duration_minutes")
+  restSeconds     Int?         @map("rest_seconds")
+  instructions    String?
+  orderIndex      Int          @default(0) @map("order_index")
+
+  workoutPlan WorkoutPlan @relation(fields: [workoutPlanId], references: [id], onDelete: Cascade)
+
+  @@map("workout_plan_exercises")
+}
+
+model SymptomCheck {
+  id                String       @id @default(uuid())
+  userId            String       @map("user_id")
+  symptoms          String[]
+  symptomDuration   String?      @map("symptom_duration")
+  symptomSeverity   Int?         @map("symptom_severity")
+  additionalInfo    String?      @map("additional_info")
+  aiAssessment      String?      @map("ai_assessment")
+  aiRecommendations String[]     @map("ai_recommendations")
+  urgencyLevel      UrgencyLevel @map("urgency_level")
+  shouldSeeDoctor   Boolean      @default(false) @map("should_see_doctor")
+  createdAt         DateTime     @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("symptom_checks")
+}
+
+model MentalHealthSession {
+  id                      String                  @id @default(uuid())
+  userId                  String                  @map("user_id")
+  sessionType             MentalHealthSessionType @map("session_type")
+  conversationSummary     String?                 @map("conversation_summary")
+  moodBefore              Int?                    @map("mood_before")
+  moodAfter               Int?                    @map("mood_after")
+  topicsDiscussed         String[]                @map("topics_discussed")
+  aiInsights              String?                 @map("ai_insights")
+  recommendations         String[]
+  sessionDurationMinutes  Int?                    @map("session_duration_minutes")
+  createdAt               DateTime                @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("mental_health_sessions")
+}
+
+model HealthReport {
+  id                        String     @id @default(uuid())
+  userId                    String     @map("user_id")
+  reportType                ReportType @map("report_type")
+  periodStart               DateTime   @map("period_start") @db.Date
+  periodEnd                 DateTime   @map("period_end") @db.Date
+  weightChange              Decimal?   @map("weight_change") @db.Decimal(5, 2)
+  avgCaloriesConsumed       Decimal?   @map("avg_calories_consumed") @db.Decimal(8, 2)
+  avgCaloriesBurned         Decimal?   @map("avg_calories_burned") @db.Decimal(8, 2)
+  workoutSessionsCompleted  Int?       @map("workout_sessions_completed")
+  avgSleepHours             Decimal?   @map("avg_sleep_hours") @db.Decimal(3, 1)
+  avgMoodRating             Decimal?   @map("avg_mood_rating") @db.Decimal(3, 1)
+  avgStressLevel            Decimal?   @map("avg_stress_level") @db.Decimal(3, 1)
+  achievements              String[]
+  recommendations           String[]
+  reportData                Json?      @map("report_data")
+  generatedAt               DateTime   @default(now()) @map("generated_at")
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sharedReports SharedReport[]
+
+  @@index([userId, reportType, periodStart])
+  @@map("health_reports")
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  token     String   @unique
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([token])
+  @@map("refresh_tokens")
+}
+
+model PasswordResetToken {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  token     String   @unique
+  expiresAt DateTime @map("expires_at")
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("password_reset_tokens")
+}
+
+model EmailVerificationToken {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  token     String   @unique
+  expiresAt DateTime @map("expires_at")
+  used      Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("email_verification_tokens")
+}
+
+model HealthcareProfessionalProfile {
+  id                    String             @id @default(uuid())
+  userId                String             @unique @map("user_id")
+  licenseNumber         String?            @unique @map("license_number")
+  specialization        String?
+  yearsOfExperience     Int?               @map("years_of_experience")
+  hospitalAffiliation   String?            @map("hospital_affiliation")
+  verificationStatus    VerificationStatus @map("verification_status")
+  verificationDocuments String[]           @map("verification_documents")
+  canAccessReports      Boolean            @default(false) @map("can_access_reports")
+  createdAt             DateTime           @default(now()) @map("created_at")
+  updatedAt             DateTime           @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("healthcare_professional_profiles")
+}
+
+model SharedReport {
+  id                         String      @id @default(uuid())
+  userId                     String      @map("user_id")
+  healthcareProfessionalId   String      @map("healthcare_professional_id")
+  reportId                   String      @map("report_id")
+  sharedAt                   DateTime    @default(now()) @map("shared_at")
+  expiresAt                  DateTime?   @map("expires_at")
+  accessLevel                AccessLevel @map("access_level")
+  revoked                    Boolean     @default(false)
+
+  user                    User         @relation("UserSharedReports", fields: [userId], references: [id], onDelete: Cascade)
+  healthcareProfessional  User         @relation("HealthcareProfessionalSharedReports", fields: [healthcareProfessionalId], references: [id], onDelete: Cascade)
+  report                  HealthReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+
+  @@map("shared_reports")
+}
+
+model Notification {
+  id          String           @id @default(uuid())
+  userId      String           @map("user_id")
+  title       String
+  message     String
+  type        NotificationType
+  isRead      Boolean          @default(false) @map("is_read")
+  actionUrl   String?          @map("action_url")
+  metadata    Json?
+  createdAt   DateTime         @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead, createdAt])
+  @@map("notifications")
+}
+
+// Enums
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+  PREFER_NOT_TO_SAY
+}
+
+enum ActivityLevel {
+  SEDENTARY
+  LIGHTLY_ACTIVE
+  MODERATELY_ACTIVE
+  VERY_ACTIVE
+  EXTREMELY_ACTIVE
+}
+
+enum UserRole {
+  USER
+  HEALTHCARE_PROFESSIONAL
+  ADMIN
+}
+
+enum MealType {
+  BREAKFAST
+  LUNCH
+  DINNER
+  SNACK
+}
+
+enum ExerciseType {
+  CARDIO
+  STRENGTH
+  FLEXIBILITY
+  SPORTS
+  OTHER
+}
+
+enum Intensity {
+  LOW
+  MODERATE
+  HIGH
+}
+
+enum DifficultyLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum UrgencyLevel {
+  LOW
+  MEDIUM
+  HIGH
+  EMERGENCY
+}
+
+enum MentalHealthSessionType {
+  CHAT
+  MOOD_CHECK
+  STRESS_ASSESSMENT
+  GUIDED_MEDITATION
+}
+
+enum ReportType {
+  WEEKLY
+  MONTHLY
+  QUARTERLY
+  ANNUAL
+}
+
+enum VerificationStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum AccessLevel {
+  VIEW
+  COMMENT
+}
+
+enum NotificationType {
+  REMINDER
+  ACHIEVEMENT
+  HEALTH_ALERT
+  SYSTEM
+  REPORT_READY
+}
