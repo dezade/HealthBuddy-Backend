@@ -9,10 +9,6 @@ export class UserController {
     try {
       const user = await prisma.user.findUnique({
         where: { id: req.user!.userId },
-        include: {
-          profile: true,
-          healthcareProfessionalProfile: true,
-        },
         select: {
           id: true,
           email: true,

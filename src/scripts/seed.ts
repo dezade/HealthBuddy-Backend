@@ -8,8 +8,10 @@ async function main() {
 
   // Create admin user
   const adminPassword = await AuthUtils.hashPassword('admin123456');
-  const admin = await prisma.user.create({
-    data: {
+  const admin = await prisma.user.upsert({
+    where: { email: 'admin@healthbuddy.com' },
+    update: {},
+    create: {
       email: 'admin@healthbuddy.com',
       passwordHash: adminPassword,
       firstName: 'Admin',
@@ -20,16 +22,20 @@ async function main() {
   });
 
   // Create admin profile
-  await prisma.userProfile.create({
-    data: {
+  await prisma.userProfile.upsert({
+    where: { userId: admin.id },
+    update: {},
+    create: {
       userId: admin.id,
     },
   });
 
   // Create test user
   const userPassword = await AuthUtils.hashPassword('user123456');
-  const testUser = await prisma.user.create({
-    data: {
+  const testUser = await prisma.user.upsert({
+    where: { email: 'test@healthbuddy.com' },
+    update: {},
+    create: {
       email: 'test@healthbuddy.com',
       passwordHash: userPassword,
       firstName: 'Test',
@@ -43,8 +49,10 @@ async function main() {
   });
 
   // Create test user profile
-  await prisma.userProfile.create({
-    data: {
+  await prisma.userProfile.upsert({
+    where: { userId: testUser.id },
+    update: {},
+    create: {
       userId: testUser.id,
       currentWeight: 75.0,
       goalWeight: 70.0,
@@ -57,8 +65,10 @@ async function main() {
 
   // Create healthcare professional
   const hcpPassword = await AuthUtils.hashPassword('hcp123456');
-  const hcp = await prisma.user.create({
-    data: {
+  const hcp = await prisma.user.upsert({
+    where: { email: 'doctor@healthbuddy.com' },
+    update: {},
+    create: {
       email: 'doctor@healthbuddy.com',
       passwordHash: hcpPassword,
       firstName: 'Dr. Jane',
@@ -69,14 +79,18 @@ async function main() {
   });
 
   // Create healthcare professional profile
-  await prisma.userProfile.create({
-    data: {
+  await prisma.userProfile.upsert({
+    where: { userId: hcp.id },
+    update: {},
+    create: {
       userId: hcp.id,
     },
   });
 
-  await prisma.healthcareProfessionalProfile.create({
-    data: {
+  await prisma.healthcareProfessionalProfile.upsert({
+    where: { userId: hcp.id },
+    update: {},
+    create: {
       userId: hcp.id,
       licenseNumber: 'MD12345',
       specialization: 'General Medicine',

@@ -1,3 +1,4 @@
+import 'module-alias/register';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -58,7 +59,7 @@ if (process.env.NODE_ENV === 'production') {
 }
 
 // API routes
-app.use('/api/v1', routes);
+app.use('/api', routes);
 
 // Error handling
 app.use(notFoundHandler);

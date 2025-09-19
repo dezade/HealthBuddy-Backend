@@ -1,0 +1,98 @@
+HealthBuddy
+
+
+Proposed Problem
+Access to personalized healthcare guidance is often limited due to financial, geographical, and systemic barriers. Many individuals lack the resources or knowledge to maintain a healthy lifestyle, track their physical and mental well-being, or seek timely medical attention. This inequality leads to preventable health issues, late diagnoses, and overall reduced quality of life. Traditional healthcare systems often focus on treatment rather than preventive care, leaving a large gap in proactive health management.
+
+Solution
+HealthBuddy is an AI-powered digital health companion designed to provide free, personalized healthcare support to anyone with a smartphone. It acts as both a preventive and supportive health system by:
+
+
+Generating personalized meal plans, exercise routines, and recreational activity suggestions tailored to a user’s physical and mental data.
+Tracking daily calorie intake, exercise habits, weight, height, and mental state to monitor progress.
+Providing AI-Augmented Retrieval-Augmented Generation (RAG) modules that interact with users about their mental well-being, offering empathetic support and lifestyle advice.
+Offering an AI-driven symptom checker that provides basic diagnosis suggestions, advice on lifestyle improvements, and recommendations for doctor visits or tests.
+Creating periodic health reports to show progress and suggest improvements.
+Motivation
+
+SDG Alignment: Directly addresses UN Sustainable Development Goals:
+Good Health and Well-being (SDG 3): By promoting preventive care and improving health literacy.
+Reduced Inequalities (SDG 10): By making personalized healthcare accessible at no cost to underserved populations.
+
+Preventive Healthcare Focus: Reduces the burden on healthcare systems by promoting healthier lifestyles and early symptom recognition.
+
+Universal Accessibility: Anyone with a smartphone can benefit, regardless of socioeconomic status.
+
+
+
+User Types
+End Users (General Public)
+Individuals seeking personal health guidance and mental support.
+
+
+Healthcare Professionals (Doctors, Nutritionists, Therapists)
+Receive summarized reports if patients choose to share them.
+Gain insights for faster and more accurate consultations.
+
+
+System Administrators / Developers
+Maintain the platform, update AI models, and manage data pipelines.
+
+
+
+Features
+For End Users:
+Personalized Plans: Tailored meal, exercise, and recreational activity suggestions.
+Daily Tracking: Log calorie intake, exercise activities, weight, and mental states.
+AI Mental Wellness Companion: RAG-powered conversational AI offering guidance, stress-relief techniques, and positive reinforcement.
+AI Symptom Checker: Provides initial insights on submitted symptoms and prescriptions, and suggests doctor visits/tests.
+Health Reports: Weekly/monthly reports summarizing health progress and recommendations.
+
+
+
+For Healthcare Professionals:
+Data Summaries: Access anonymized health data or individual reports (if shared by user).
+Early Diagnosis Support: Receive AI-generated summaries that highlight possible risk factors.
+
+
+
+For System Administrators:
+Model Maintenance: Train and update AI models for accuracy and safety.
+Platform Management: Oversee user data pipelines, privacy compliance, and uptime.
+
+
+
+
+
+
+Tech Stack
+Frontend:
+Next.js (React-based full-stack framework for SSR/SSG and API routes).
+React.js (UI library).
+Tailwind CSS, Framer Motion (utility-first styling, animations, and interactions).
+Other ecosystem plugins (NextAuth, SWR/React Query, etc. for authentication and data fetching).
+
+Backend:
+Next.js API Routes (for lightweight APIs).
+Node.js (server runtime).
+Database:
+PostgreSQL (relational, structured health data & reports).
+Prisma ORM (to interact with DB).
+
+AI and Data Processing:
+OpenAI / OpenRouter APIs:
+RAG-powered symptom checking.
+Mental wellness conversational assistant.
+LangChain.js (for orchestration & retrieval-augmented generation pipelines).
+Vector Database (for context storage & retrieval): Supabase pgvector.
+
+Security and Compliance:
+NextAuth.js with JWT/OAuth for authentication.
+Role-based access control (end-users, healthcare professionals, admins).
+HIPAA/GDPR-compliant practices for health data storage.
+
+Deployment:
+Github Actions (CI/CD).
+Docker (for containerized deployment).
+Vercel (Initial hosting for Next.js frontend + API routes).
+Azure + vector DB (Final deployment).

@@ -29,13 +29,13 @@ class DatabaseConnection {
 
       // Log database queries in development
       if (process.env.NODE_ENV === 'development') {
-        DatabaseConnection.instance.$on('query', (e) => {
+        (DatabaseConnection.instance as any).$on('query', (e: any) => {
           logger.debug('Query: ' + e.query);
           logger.debug('Duration: ' + e.duration + 'ms');
         });
       }
 
-      DatabaseConnection.instance.$on('error', (e) => {
+      (DatabaseConnection.instance as any).$on('error', (e: any) => {
         logger.error('Database error:', e);
       });
     }

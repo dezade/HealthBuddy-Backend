@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { prisma } from '@/config/database';
+import { UrgencyLevel } from '@prisma/client';
 import { ApiError } from '@/utils/apiError';
 import { AuthRequest } from '@/middleware/auth';
 import { aiService } from '@/services/aiService';
@@ -28,7 +29,7 @@ export class AIController {
           additionalInfo,
           aiAssessment: aiResponse.assessment,
           aiRecommendations: aiResponse.recommendations,
-          urgencyLevel: aiResponse.urgencyLevel,
+          urgencyLevel: aiResponse.urgencyLevel as UrgencyLevel,
           shouldSeeDoctor: aiResponse.shouldSeeDoctor,
         },
       });

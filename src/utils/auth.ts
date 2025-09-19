@@ -1,5 +1,5 @@
 import bcrypt from 'bcryptjs';
-import jwt from 'jsonwebtoken';
+import jwt, { SignOptions } from 'jsonwebtoken';
 import { v4 as uuidv4 } from 'uuid';
 import { prisma } from '@/config/database';
 import { User } from '@prisma/client';
@@ -23,7 +23,7 @@ export class AuthUtils {
   static generateAccessToken(payload: TokenPayload): string {
     return jwt.sign(payload, process.env.JWT_SECRET!, {
       expiresIn: process.env.JWT_EXPIRES_IN || '1h',
-    });
+    } as SignOptions);
   }
 
   static generateRefreshToken(): string {
