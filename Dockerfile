@@ -29,6 +29,6 @@ RUN adduser -S healthbuddy -u 1001
 RUN chown -R healthbuddy:nodejs /app
 USER healthbuddy
 
-EXPOSE 5000
+EXPOSE 5001
 
 CMD ["npm", "start"]

@@ -88,7 +88,7 @@ A comprehensive AI-powered digital health companion backend API built with Node.
    docker build -t healthbuddy-backend .
    
    # Run container
-   docker run -p 5000:5000 --env-file .env healthbuddy-backend
+   docker run -p 5001:5001 --env-file .env healthbuddy-backend
    ```
 
 ## 📚 API Documentation
