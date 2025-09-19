@@ -1,30 +1,31 @@
-import nodemailer from 'nodemailer';
+import { Resend } from 'resend';
 import logger from '@/utils/logger';
 
 class EmailService {
-  private transporter;
+  private resend: Resend;
 
   constructor() {
-    this.transporter = nodemailer.createTransport({
-      host: process.env.SMTP_HOST,
-      port: parseInt(process.env.SMTP_PORT || '587'),
-      secure: false,
-      auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASS,
-      },
-    });
+    if (!process.env.RESEND_API_KEY) {
+      throw new Error('RESEND_API_KEY environment variable is required');
+    }
+    this.resend = new Resend(process.env.RESEND_API_KEY);
   }
 
   async sendEmail(to: string, subject: string, html: string): Promise<void> {
     try {
-      await this.transporter.sendMail({
-        from: process.env.FROM_EMAIL,
-        to,
+      const { data, error } = await this.resend.emails.send({
+        from: `${process.env.FROM_NAME || 'HealthBuddy'} <${process.env.FROM_EMAIL}>`,
+        to: [to],
         subject,
         html,
       });
-      logger.info(`Email sent successfully to ${to}`);
+
+      if (error) {
+        logger.error('Failed to send email via Resend:', error);
+        throw new Error(`Resend error: ${error.message}`);
+      }
+
+      logger.info(`Email sent successfully to ${to} via Resend. ID: ${data?.id}`);
     } catch (error) {
       logger.error('Failed to send email:', error);
       throw error;

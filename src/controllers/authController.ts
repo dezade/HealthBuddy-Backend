@@ -4,6 +4,7 @@ import { AuthUtils } from '@/utils/auth';
 import { emailService } from '@/services/emailService';
 import { ApiError } from '@/utils/apiError';
 import { AuthRequest } from '@/middleware/auth';
+import logger from '@/utils/logger';
 
 export class AuthController {
   static async register(req: Request, res: Response, next: NextFunction): Promise<void> {
@@ -45,12 +46,22 @@ export class AuthController {
       const verificationToken = AuthUtils.generateEmailVerificationToken();
       await AuthUtils.storeEmailVerificationToken(user.id, verificationToken);
 
-      // Send verification email
-      await emailService.sendVerificationEmail(email, verificationToken);
+      // Send verification email (non-blocking)
+      let emailSent = false;
+      try {
+        await emailService.sendVerificationEmail(email, verificationToken);
+        emailSent = true;
+        logger.info(`Verification email sent successfully to ${email}`);
+      } catch (emailError) {
+        logger.warn(`Failed to send verification email to ${email}:`, emailError);
+        // Don't fail the registration if email fails
+      }
 
       res.status(201).json({
         success: true,
-        message: 'User registered successfully. Please check your email to verify your account.',
+        message: emailSent 
+          ? 'User registered successfully. Please check your email to verify your account.'
+          : 'User registered successfully. Email verification is temporarily unavailable, but you can still use your account.',
         data: {
           user: {
             id: user.id,
@@ -59,6 +70,7 @@ export class AuthController {
             lastName: user.lastName,
             isEmailVerified: user.isEmailVerified,
           },
+          emailSent,
         },
       });
     } catch (error) {

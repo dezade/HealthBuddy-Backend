@@ -15,7 +15,9 @@ import routes from '@/routes';
 import { healthReportGenerator } from '@/jobs/healthReportGenerator';
 import { reminderScheduler } from '@/jobs/reminderScheduler';
 
-dotenv.config();
+// Load environment variables with proper precedence
+dotenv.config({ path: '.env.local' });
+dotenv.config({ path: '.env' });
 
 const app = express();
 const PORT = process.env.PORT || 5000;
